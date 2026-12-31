@@ -1,7 +1,7 @@
 test_that("prepare_data catches bad pop_raster type", {
   skip_if_not_installed("fmesher")
   locs <- make_test_points()
-  pmat <- matrix(runif(4 * 10), nrow = 10, ncol = 4)  # dense [n_pixel x n_hf]
+  pmat <- matrix(runif(4 * 400), nrow = 400, ncol = 4)  # dense [n_pixel x n_hf]
   expect_error(
     prepare_data(prob_mat_init = pmat, pop_raster = "not_a_raster",
                  location_data = locs),
@@ -12,7 +12,7 @@ test_that("prepare_data catches bad pop_raster type", {
 test_that("prepare_data catches non-data-frame location_data", {
   skip_if_not_installed("fmesher")
   pop <- make_test_raster()
-  pmat <- matrix(runif(4 * 10), nrow = 10, ncol = 4)
+  pmat <- matrix(runif(4 * 400), nrow = 400, ncol = 4)
   expect_error(
     prepare_data(prob_mat_init = pmat, pop_raster = pop,
                  location_data = list(label = "a")),
@@ -24,7 +24,7 @@ test_that("prepare_data catches missing column names", {
   skip_if_not_installed("fmesher")
   pop <- make_test_raster()
   locs <- make_test_points()
-  pmat <- matrix(runif(4 * 10), nrow = 10, ncol = 4)
+  pmat <- matrix(runif(4 * 400), nrow = 400, ncol = 4)
   expect_error(
     prepare_data(prob_mat_init = pmat, pop_raster = pop,
                  location_data = locs, id_col = "nonexistent"),
@@ -37,7 +37,7 @@ test_that("prepare_data catches duplicate id labels", {
   pop <- make_test_raster()
   locs <- make_test_points(4)
   locs$label[2] <- locs$label[1]  # introduce duplicate
-  pmat <- matrix(runif(4 * 10), nrow = 10, ncol = 4)
+  pmat <- matrix(runif(4 * 400), nrow = 400, ncol = 4)
   expect_error(
     prepare_data(prob_mat_init = pmat, pop_raster = pop,
                  location_data = locs),

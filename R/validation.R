@@ -2,9 +2,8 @@
 #'
 #' Simulates replicate facility counts from a fitted catchment model, using the
 #' fitted expected counts (\code{case_hf}) and the model's likelihood family.
-#' For the negative-binomial family the TMB parameterisation is mirrored exactly
-#' (\code{var = mu + mu^2 / size}, with \code{var - mu = exp(log_nb_phi)} held
-#' constant, so \code{size = mu^2 / exp(log_nb_phi)}).
+#' For the negative-binomial family the variance is \code{mu + mu^2 / phi}, with
+#' size \code{phi = exp(log_nb_phi)}, as in the TMB template.
 #'
 #' @param mod A \code{catchment_fit} object from [catchment_model()].
 #' @param nsim Number of replicate datasets to draw (default 1000).
@@ -27,10 +26,8 @@ posterior_predict <- function(mod, nsim = 1000, seed = NULL) {
   if (family == "poisson") {
     draws <- stats::rpois(nsim * n_hf, lambda = rep(mu, each = nsim))
   } else {
-    phi  <- exp(unname(mod$fit$par["log_nb_phi"]))   # var - mu (constant)
-    size <- mu^2 / phi
     draws <- stats::rnbinom(nsim * n_hf,
-                            size = rep(size, each = nsim),
+                            size = exp(unname(mod$fit$par["log_nb_phi"])),
                             mu   = rep(mu,   each = nsim))
   }
 
@@ -44,9 +41,14 @@ posterior_predict <- function(mod, nsim = 1000, seed = NULL) {
 #'
 #' Compares observed facility counts with their posterior-predictive
 #' distribution, reporting per-facility predictive intervals, interval
-#' coverage, and a dispersion statistic (the ratio of the realised
-#' predictive variance to its mean, averaged over facilities; ~1 indicates
-#' Poisson-consistent dispersion).
+#' coverage, and a dispersion statistic: the Pearson statistic
+#' \code{sum((y - mu)^2 / var)} of the observed counts, divided by its average
+#' over the replicates.  Values well above 1 mean the counts vary more than the
+#' fitted likelihood allows.
+#'
+#' The check is in-sample: the spatial field and facility masses were fitted to
+#' the same counts, so values below 1 and high coverage are expected and are not
+#' evidence of a good model.  Use [loo_facility_cv()] for held-out error.
 #'
 #' @param mod A \code{catchment_fit} object from [catchment_model()].
 #' @param nsim Number of posterior-predictive replicates (default 1000).
@@ -89,9 +91,17 @@ pp_check <- function(mod, nsim = 1000, prob = 0.95, seed = NULL, plot = TRUE) {
   inside   <- with(summary_df, observed >= lower & observed <= upper)
   coverage <- mean(inside[keep])
 
-  # Dispersion: mean over facilities of Var(yrep)/Mean(yrep).
-  vrep <- apply(yrep, 2, stats::var)
-  dispersion <- mean(vrep[keep] / pmax(mu[keep], .Machine$double.eps))
+  # Dispersion: Pearson statistic of the observed counts relative to its average
+  # over the replicates, using the fitted mean and variance.
+  m <- pmax(mod$obj$report()$case_hf[keep], .Machine$double.eps)
+  v <- if (identical(mod$family, "nb")) {
+    m + m^2 / exp(unname(mod$fit$par["log_nb_phi"]))
+  } else {
+    m
+  }
+  pearson    <- function(y) sum((y - m)^2 / v)
+  dispersion <- pearson(obs[keep]) /
+    mean(apply(yrep[, keep, drop = FALSE], 1, pearson))
 
   out <- list(summary = summary_df, coverage = coverage,
               dispersion = dispersion)

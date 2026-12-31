@@ -19,3 +19,18 @@ make_test_points <- function(n = 4) {
     weight = stats::runif(n, 5, 50)
   )
 }
+
+# A small catchment problem built without any rasters on disk: a 20 x 20
+# population grid, `n` facilities, and straight-line travel times in minutes.
+make_small_problem <- function(n = 5) {
+  pop  <- make_test_raster(vmin = 50, vmax = 500, seed = 7)
+  locs <- make_test_points(n)
+  locs$weight <- round(locs$weight * 20)
+  xy   <- terra::crds(pop)
+  tmat <- sapply(seq_len(n), function(j) {
+    sqrt((xy[, 1] - locs$x[j])^2 + (xy[, 2] - locs$y[j])^2) * 600
+  })
+  colnames(tmat) <- locs$label
+  class(tmat) <- c("travel_mat", class(tmat))
+  list(pop = pop, locs = locs, tmat = tmat)
+}

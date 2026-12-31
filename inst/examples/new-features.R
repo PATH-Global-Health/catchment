@@ -109,7 +109,7 @@ print(pop_est)
 # Posterior-predictive check: does the model reproduce observed facility counts?
 ppc <- pp_check(mod, nsim = 1000, seed = 1)
 ppc$coverage     # fraction of observed counts inside their predictive interval
-ppc$dispersion   # ~1 indicates Poisson-consistent dispersion
+ppc$dispersion   # well above 1: counts vary more than the likelihood allows
 # ppc$plot       # ggplot of observed vs predictive intervals (needs ggplot2)
 
 # Leave-one-facility-out cross-validation (refits with each count held out).
