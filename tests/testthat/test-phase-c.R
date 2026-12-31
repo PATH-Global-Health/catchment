@@ -119,12 +119,10 @@ test_that("Poisson model does NOT have log_nb_phi as a free parameter", {
   expect_false("log_nb_phi" %in% names(.c_mod_pois()$fit$par))
 })
 
-test_that("NB catchment_populations close to Poisson (same data)", {
+test_that("NB catchment_populations partition the total population", {
   skip_on_cran(); skip_if_not_installed("INLA")
-  pop_p  <- catchment_populations(.c_mod_pois())
-  pop_nb <- catchment_populations(.c_mod_nb())
-  rel_dev <- max(abs(pop_p - pop_nb) / (pop_p + 1))
-  expect_lt(rel_dev, 0.05)
+  expect_equal(sum(catchment_populations(.c_mod_nb())), sum(.c_dat()$pop_vec),
+               tolerance = 1e-6)
 })
 
 test_that("NB sdreport produces finite SEs", {
@@ -145,7 +143,7 @@ test_that("print.catchment_fit shows NB family", {
 test_that("prepare_data with NULL pixel_covariates gives zero-column X_pixel", {
   skip_if_not_installed("fmesher")
   pop  <- make_test_raster(); locs <- make_test_points(4)
-  pmat <- matrix(runif(4 * 10), nrow = 10, ncol = 4,
+  pmat <- matrix(runif(4 * 400), nrow = 400, ncol = 4,
                  dimnames = list(NULL, paste0("hf", 1:4)))
   dat  <- suppressMessages(
     prepare_data(prob_mat_init = pmat, pop_raster = pop, location_data = locs,
@@ -157,7 +155,7 @@ test_that("prepare_data with NULL pixel_covariates gives zero-column X_pixel", {
 test_that("prepare_data extracts pixel covariates from a SpatRaster", {
   skip_if_not_installed("fmesher")
   pop  <- make_test_raster(); locs <- make_test_points(4)
-  pmat <- matrix(runif(4 * 10), nrow = 10, ncol = 4,
+  pmat <- matrix(runif(4 * 400), nrow = 400, ncol = 4,
                  dimnames = list(NULL, paste0("hf", 1:4)))
   dat  <- suppressMessages(
     prepare_data(prob_mat_init = pmat, pop_raster = pop, location_data = locs,
@@ -171,7 +169,7 @@ test_that("prepare_data extracts pixel covariates from a SpatRaster", {
 test_that("prepare_data accepts a pre-built pixel covariate matrix", {
   skip_if_not_installed("fmesher")
   pop  <- make_test_raster(); locs <- make_test_points(4)
-  pmat <- matrix(runif(4 * 10), nrow = 10, ncol = 4,
+  pmat <- matrix(runif(4 * 400), nrow = 400, ncol = 4,
                  dimnames = list(NULL, paste0("hf", 1:4)))
   n_v  <- sum(!is.na(terra::values(pop, mat = FALSE)) &
                 terra::values(pop, mat = FALSE) > 0)
@@ -188,7 +186,7 @@ test_that("prepare_data accepts a pre-built pixel covariate matrix", {
 test_that("prepare_data errors on pixel covariate row mismatch", {
   skip_if_not_installed("fmesher")
   pop  <- make_test_raster(); locs <- make_test_points(4)
-  pmat <- matrix(runif(4 * 10), nrow = 10, ncol = 4,
+  pmat <- matrix(runif(4 * 400), nrow = 400, ncol = 4,
                  dimnames = list(NULL, paste0("hf", 1:4)))
   expect_error(
     suppressMessages(
@@ -203,7 +201,7 @@ test_that("prepare_data errors on pixel covariate row mismatch", {
 test_that("prepare_data with NULL facility_covariates gives zero-column Z_hf", {
   skip_if_not_installed("fmesher")
   pop  <- make_test_raster(); locs <- make_test_points(4)
-  pmat <- matrix(runif(4 * 10), nrow = 10, ncol = 4,
+  pmat <- matrix(runif(4 * 400), nrow = 400, ncol = 4,
                  dimnames = list(NULL, paste0("hf", 1:4)))
   dat  <- suppressMessages(
     prepare_data(prob_mat_init = pmat, pop_raster = pop, location_data = locs)
@@ -214,7 +212,7 @@ test_that("prepare_data with NULL facility_covariates gives zero-column Z_hf", {
 test_that("prepare_data stores facility covariates correctly", {
   skip_if_not_installed("fmesher")
   pop  <- make_test_raster(); locs <- make_test_points(4)
-  pmat <- matrix(runif(4 * 10), nrow = 10, ncol = 4,
+  pmat <- matrix(runif(4 * 400), nrow = 400, ncol = 4,
                  dimnames = list(NULL, paste0("hf", 1:4)))
   Z    <- data.frame(beds = c(10, 20, 5, 15), type = c(1, 2, 1, 2))
   dat  <- suppressMessages(
@@ -228,7 +226,7 @@ test_that("prepare_data stores facility covariates correctly", {
 test_that("prepare_data errors on facility covariate row mismatch", {
   skip_if_not_installed("fmesher")
   pop  <- make_test_raster(); locs <- make_test_points(4)
-  pmat <- matrix(runif(4 * 10), nrow = 10, ncol = 4,
+  pmat <- matrix(runif(4 * 400), nrow = 400, ncol = 4,
                  dimnames = list(NULL, paste0("hf", 1:4)))
   expect_error(
     suppressMessages(

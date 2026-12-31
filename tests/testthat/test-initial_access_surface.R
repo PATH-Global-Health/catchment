@@ -58,7 +58,7 @@ test_that("sparse output is a transposed dgCMatrix", {
   expect_equal(dim(pmat), c(3, 2))  # transposed: facilities x pixels
 })
 
-test_that("NA travel times are imputed to the maximum", {
+test_that("NA travel times do not leave NA weights", {
   tmat <- matrix(c(10, NA, 30, 40), nrow = 2, byrow = TRUE)
   class(tmat) <- c("travel_mat", class(tmat))
   pmat <- initial_access_surface(tmat, minimum_time = 5, force_threshold = NA,

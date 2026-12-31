@@ -66,7 +66,7 @@ pre-built probability matrix is supplied.}
 \value{
 a list with class `catchment_data`.  `prob_mat_init`, `travel_sparse`,
   `weights`, `loc_coords` and `loc_labels` are all in `location_data` row
-  order.
+  order.  `prob_mat_init` is always stored dense, pixel-by-facility.
 }
 \description{
 Preparing input data from catchment model

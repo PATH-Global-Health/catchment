@@ -77,11 +77,11 @@ catchment_populations <- function(mod, uncertainty = FALSE) {
     dpar <- if (length(ld)) exp(unname(ld)) else mod$decay_param
     pm   <- t(as.matrix(mod$data$travel_sparse))           # [n_pixel x n_hf]
     nz   <- pm != 0
-    if (decay == "power") {
-      pm[nz] <- pm[nz] ^ (-dpar)
-    } else {
-      pm[nz] <- exp(-pm[nz] / dpar)
-    }
+    # Times relative to each pixel's nearest facility, as in the C++ template:
+    # this cancels in the row-normalisation and stops remote pixels underflowing.
+    pm[!nz] <- Inf
+    d_min   <- apply(pm, 1, min)
+    pm <- if (decay == "power") (pm / d_min) ^ (-dpar) else exp(-(pm - d_min) / dpar)
   }
 
   # Re-weight each facility (column) by its mass, then row-normalise (per pixel)

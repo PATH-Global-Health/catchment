@@ -27,7 +27,13 @@ Invisibly, a list with \code{summary} (a data frame of observed,
 \description{
 Compares observed facility counts with their posterior-predictive
 distribution, reporting per-facility predictive intervals, interval
-coverage, and a dispersion statistic (the ratio of the realised
-predictive variance to its mean, averaged over facilities; ~1 indicates
-Poisson-consistent dispersion).
+coverage, and a dispersion statistic: the Pearson statistic
+\code{sum((y - mu)^2 / var)} of the observed counts, divided by its average
+over the replicates.  Values well above 1 mean the counts vary more than the
+fitted likelihood allows.
+}
+\details{
+The check is in-sample: the spatial field and facility masses were fitted to
+the same counts, so values below 1 and high coverage are expected and are not
+evidence of a good model.  Use [loo_facility_cv()] for held-out error.
 }

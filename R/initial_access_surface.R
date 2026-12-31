@@ -8,6 +8,13 @@
 #' @param normalized TRUE/FALSE Fix probabilities such that all rows (i.e., pixels) sum to 1.
 #' @param sparse TRUE/FALSE return a sparse matrix used by catchment_model
 #'
+#' @section Unreachable facilities:
+#' An `NA` travel time means there is no route from that pixel to that facility,
+#' so the facility gets zero weight there.  Pixels with no reachable facility at
+#' all are shared equally between all facilities, so that population is
+#' conserved, and a warning reports how many there are.  To exclude them instead,
+#' set their population to `NA` before calling [travel_mat_from_folder()].
+#'
 #' @return A matrix. If sparse == FALSE, then N_pixel rows by N_locations matrix containing initial assess surface will be returned. If sparse == TRUE, then a "sparse" Matrix object, used by model_catchment, is returned; note this one is transposed (N_locations rows by N_pixel columns). Facility names of `travel_matrix` (its column names) are kept, as column names of the dense result and row names of the sparse one, so [prepare_data()] can match facilities by id.
 #' @export
 #'
@@ -26,15 +33,19 @@ initial_access_surface <- function(
   # Make initial adjustments
   prob_mat <- travel_matrix
 
-  if(sum(is.na(prob_mat)) > 0){
-    message("Setting NA values from travel matrix to maximum value.")
-    prob_mat[is.na(prob_mat)] <- max(prob_mat, na.rm = T)
-    }
+  no_route    <- is.na(travel_matrix)
+  unreachable <- rowSums(!no_route) == 0
+  if(all(no_route)) stop("`travel_matrix` has no finite travel times.", call. = FALSE)
+  if(any(unreachable)){
+    warning(sum(unreachable), " of ", length(unreachable), " pixels cannot reach ",
+            "any facility (all travel times are NA); their population is shared ",
+            "equally between all facilities.", call. = FALSE)
+  }
 
   if(!is.null(minimum_time)){
     message("Adjusting times less than ", minimum_time,
             " to improve normalization to proper probability.")
-    prob_mat[prob_mat <= minimum_time] = minimum_time
+    prob_mat[!no_route & prob_mat <= minimum_time] <- minimum_time
   } else {warning("Suggest setting minimum_time, otherwise probability  normalization may be overly skewed.")}
 
   # Apply transformation
@@ -53,13 +64,17 @@ initial_access_surface <- function(
          "or a function.")
   }
 
+  # No route, no weight
+  prob_mat[no_route] <- 0
+
   # Apply force threshold
   if(!is.na(force_threshold)) {
     message("Forcing pixels over ",
             force_threshold, " minutes to travel to nearest facility.")
-    which_zero <- which(apply(travel_matrix, 1, min) > force_threshold)
+    over <- !no_route & travel_matrix > force_threshold
+    which_zero <- which(rowSums(over) > 0 & rowSums(over | no_route) == ncol(over))
     prob_mat1 <- prob_mat
-    prob_mat[travel_matrix > force_threshold] <- 0
+    prob_mat[over] <- 0
 
     # If there is pixel beyond force threshold for all facilities, go to nearest
     # facility
@@ -78,6 +93,8 @@ initial_access_surface <- function(
     prob_mat[!keep] <- 0
     prob_mat <- prob_mat / rowSums(prob_mat)
   }
+
+  prob_mat[unreachable, ] <- 1
 
   # Normalize
   if(normalized){

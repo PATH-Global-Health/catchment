@@ -190,7 +190,7 @@ The package provides posterior-predictive checks and leave-one-facility-out cros
 ## Posterior-predictive check: coverage + dispersion + a diagnostic plot
 ppc <- pp_check(mod, nsim = 1000)
 ppc$coverage     # fraction of observed counts inside their predictive interval
-ppc$dispersion   # ~1 indicates Poisson-consistent dispersion
+ppc$dispersion   # well above 1: counts vary more than the likelihood allows
 ppc$plot         # ggplot of observed counts vs predictive intervals
 ```
 

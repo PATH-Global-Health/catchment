@@ -35,3 +35,12 @@ A matrix. If sparse == FALSE, then N_pixel rows by N_locations matrix containing
 \description{
 Create the initial accessibility surface
 }
+\section{Unreachable facilities}{
+
+An `NA` travel time means there is no route from that pixel to that facility,
+so the facility gets zero weight there.  Pixels with no reachable facility at
+all are shared equally between all facilities, so that population is
+conserved, and a warning reports how many there are.  To exclude them instead,
+set their population to `NA` before calling [travel_mat_from_folder()].
+}
+

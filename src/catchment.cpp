@@ -55,7 +55,7 @@ Type objective_function<Type>::operator() ()
   PARAMETER_VECTOR(log_hf_mass);
   PARAMETER_VECTOR(beta);      // pixel covariate coefficients [n_pixel_cov]
   PARAMETER_VECTOR(gamma);     // facility covariate coefficients [n_fac_cov]
-  PARAMETER(log_nb_phi);       // log NB size/dispersion (mapped fixed when family==0)
+  PARAMETER(log_nb_phi);       // log NB size: var = mu + mu^2/phi (mapped fixed when family==0)
   PARAMETER(log_decay);        // log decay param (a or tau; mapped fixed when not learned)
 
   Type f = 0;
@@ -100,18 +100,27 @@ Type objective_function<Type>::operator() ()
   // decay function to the clamped travel times (kept sparsity preserved), or use
   // the precomputed legacy matrix.  The per-pixel column-normalisation below
   // makes the result invariant to any per-pixel scaling, so a power decay with
-  // exponent 2 reproduces the legacy 1/d^2 surface exactly.
+  // exponent 2 reproduces the legacy 1/d^2 surface exactly.  The same invariance
+  // lets each pixel's times be taken relative to its nearest facility, whose
+  // weight is then 1, so remote pixels cannot underflow to 0/0.
   SparseMatrix<Type> probs;
   if(use_cpp_decay == 1){
     probs = travel_hf;
     Type dpar = exp(log_decay);
     for(int k = 0; k < probs.outerSize(); ++k){
+      // The stored times are data, so this minimum does not depend on parameters
+      Type d_min = 0;
+      bool first = true;
+      for(typename SparseMatrix<Type>::InnerIterator it(probs, k); it; ++it){
+        if(first || it.value() < d_min) d_min = it.value();
+        first = false;
+      }
       for(typename SparseMatrix<Type>::InnerIterator it(probs, k); it; ++it){
         Type d = it.value();
         if(decay_type == 0){
-          it.valueRef() = pow(d, -dpar);     // power: d^-a
+          it.valueRef() = pow(d / d_min, -dpar);       // power: d^-a
         } else {
-          it.valueRef() = exp(-d / dpar);    // exponential: exp(-d/tau)
+          it.valueRef() = exp(-(d - d_min) / dpar);    // exponential: exp(-d/tau)
         }
       }
     }
@@ -139,8 +148,10 @@ Type objective_function<Type>::operator() ()
         if(family == 0){
           f -= dpois(Y_hf(i), case_hf(i), true);
         } else {
-          // dnbinom_robust(x, log_mu, log_phi_size, give_log)
-          f -= dnbinom_robust(Y_hf(i), log(case_hf(i)), log_nb_phi, true);
+          // dnbinom_robust(x, log_mu, log(var - mu), give_log), with
+          // var - mu = mu^2 / phi
+          Type log_mu = log(case_hf(i));
+          f -= dnbinom_robust(Y_hf(i), log_mu, Type(2) * log_mu - log_nb_phi, true);
         }
       }
     }

@@ -50,7 +50,7 @@
 #'
 #' @return a list with class `catchment_data`.  `prob_mat_init`, `travel_sparse`,
 #'   `weights`, `loc_coords` and `loc_labels` are all in `location_data` row
-#'   order.
+#'   order.  `prob_mat_init` is always stored dense, pixel-by-facility.
 #' @export
 #'
 #'
@@ -102,10 +102,20 @@ prepare_data <- function(
   # initial_access_surface(sparse=TRUE) → [n_hf x n_pixel] sparse Matrix;
   # sparse=FALSE → [n_pixel x n_hf] dense matrix (as is a raw travel_mat).
   prob_mat_init <- .match_facilities(prob_mat_init, loc_labels, id_col)
+  # From here on the matrix is always dense [n_pixel x n_hf].
+  if (inherits(prob_mat_init, "Matrix"))
+    prob_mat_init <- as.matrix(Matrix::t(prob_mat_init))
 
   # Get pixel index
   pop_vals <- terra::values(pop_raster, mat = FALSE)
   valid_pix_index <- which(!is.na(pop_vals) & pop_vals > 0)
+
+  # TMB does not check dimensions: a mismatch here would crash the R session.
+  if (NROW(prob_mat_init) != length(valid_pix_index))
+    stop("`prob_mat_init` has ", NROW(prob_mat_init), " pixels but `pop_raster` has ",
+         length(valid_pix_index), " valid pixels (population > 0). Build the ",
+         "travel matrix with the same raster: ",
+         "travel_mat_from_folder(dir, reference = pop_raster).", call. = FALSE)
 
   # Get pixel locations
   pixel_locs <- terra::crds(pop_raster, na.rm = FALSE)[valid_pix_index, ]
@@ -128,12 +138,6 @@ prepare_data <- function(
                                             n_fac_limit = n_fac_limit,
                                             sparse = FALSE)
     }
-  # if("access_mat" %in% class(prob_mat_init) & !"Matrix" %in% class(prob_mat_init)) {
-  #   class(prob_mat_init) <- class(prob_mat_init)[!class(prob_mat)%in%"access_mat"]
-  #   prob_mat_init <- Matrix::Matrix(t(prob_mat_init), sparse = T)}
-
-  # Check dimensions
-
 
   # Create INLA mesh
   mesh <- build_mesh(pixel_locs, mesh.args = mesh.args)
@@ -271,15 +275,18 @@ summary.catchment_data <- function(object, ...) {
 .build_travel_sparse <- function(travel_matrix, minimum_time = 10,
                                  force_threshold = 300, n_fac_limit = NULL) {
   tt <- unclass(travel_matrix)            # [n_pixel × n_hf]
+  # Pixels that reach no facility keep one common time (equal weights); every other
+  # NA is dropped by the mask below.
   if (anyNA(tt)) tt[is.na(tt)] <- max(tt, na.rm = TRUE)
   if (!is.null(minimum_time)) tt[tt <= minimum_time] <- minimum_time
 
-  leg <- suppressMessages(
+  # prepare_data() builds the same surface again and lets its warnings through
+  leg <- suppressWarnings(suppressMessages(
     initial_access_surface(travel_matrix, minimum_time = minimum_time,
                            force_threshold = force_threshold,
                            n_fac_limit = n_fac_limit, normalized = FALSE,
                            sparse = FALSE)
-  )
+  ))
   tt[leg == 0] <- 0
   Matrix::Matrix(t(tt), sparse = TRUE)    # [n_hf × n_pixel]
 }

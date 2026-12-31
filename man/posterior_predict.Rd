@@ -20,7 +20,6 @@ A numeric matrix \code{[nsim x n_facilities]} of simulated counts,
 \description{
 Simulates replicate facility counts from a fitted catchment model, using the
 fitted expected counts (\code{case_hf}) and the model's likelihood family.
-For the negative-binomial family the TMB parameterisation is mirrored exactly
-(\code{var = mu + mu^2 / size}, with \code{var - mu = exp(log_nb_phi)} held
-constant, so \code{size = mu^2 / exp(log_nb_phi)}).
+For the negative-binomial family the variance is \code{mu + mu^2 / phi}, with
+size \code{phi = exp(log_nb_phi)}, as in the TMB template.
 }

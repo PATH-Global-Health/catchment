@@ -97,8 +97,7 @@ test_that("pre-built probability matrices are matched by id (dense and sparse)",
   sp  <- suppressMessages(initial_access_surface(fx$tmat, sparse = TRUE))
   expect_equal(rownames(sp), colnames(fx$tmat))            # facility-by-pixel
   out <- .prep(sp, fx$pop, locs)$prob_mat_init
-  expect_equal(rownames(out), locs$label)
-  expect_equal(t(as.matrix(out)), ref, ignore_attr = TRUE)
+  expect_equal(out, ref)                                   # stored dense
 })
 
 test_that("prepare_data errors on missing or unmatched facility ids", {
