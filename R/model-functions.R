@@ -203,11 +203,6 @@ make_model_object <- function(dat, family = "poisson",
                               decay = "exponential", estimate_decay = TRUE,
                               decay_init = NULL, hf_mass_sd = 0.1) {
 
-  if (!requireNamespace("INLA", quietly = TRUE)) {
-    stop("Package 'INLA' is required for make_model_object(). Install it from ",
-         "<https://www.r-inla.org/download-install>.", call. = FALSE)
-  }
-
   family     <- match.arg(family, c("poisson", "nb"))
   family_int <- if (family == "poisson") 0L else 1L
 
@@ -235,8 +230,8 @@ make_model_object <- function(dat, family = "poisson",
 
   alpha   <- 2  # Smoothness parameter (Matern kernel=2)
   nu      <- alpha - 1
-  spde    <- (INLA::inla.spde2.matern(mesh = dat$mesh, alpha = alpha)$param.inla)[c("M0", "M1", "M2")]
-  A_pixel <- INLA::inla.spde.make.A(mesh = dat$mesh, loc = as.matrix(dat$pixel_coords))
+  spde    <- .spde_matrices(dat$mesh)
+  A_pixel <- fmesher::fm_basis(dat$mesh, loc = as.matrix(dat$pixel_coords))
   n_s     <- nrow(spde$M0)
 
   # Covariate matrices (zero-column = no covariates)
@@ -315,4 +310,14 @@ make_model_object <- function(dat, family = "poisson",
   attr(obj, "decay") <- decay
   attr(obj, "log_decay_init") <- log_decay_init
   return(obj)
+}
+
+# Internal: finite-element matrices of the alpha = 2 Matern SPDE (Lindgren et al.
+# 2011, eqn 10), in the form TMB's R_inla::spde_t expects. These are the M0, M1
+# and M2 that INLA::inla.spde2.matern(mesh, alpha = 2)$param.inla returns.
+.spde_matrices <- function(mesh) {
+  fem <- fmesher::fm_fem(mesh, order = 2)
+  lapply(list(M0 = fem$c0, M1 = fem$g1, M2 = fem$g2), function(m) {
+    methods::as(methods::as(m, "generalMatrix"), "TsparseMatrix")
+  })
 }

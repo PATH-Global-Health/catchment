@@ -5,7 +5,6 @@
   function() {
     if (!is.null(mod)) return(mod)
     skip_on_cran()
-    skip_if_not_installed("INLA")
 
     pop <- example_pop()
     data("example_locs", package = "catchment")
@@ -41,7 +40,6 @@
 
 test_that("catchment_model returns a catchment_fit object", {
   skip_on_cran()
-  skip_if_not_installed("INLA")
   mod <- .phase_b_model()
   expect_s3_class(mod, "catchment_fit")
   expect_named(mod, c("obj", "fit", "sdr", "data", "family", "decay", "decay_param",
@@ -53,7 +51,6 @@ test_that("catchment_model returns a catchment_fit object", {
 
 test_that("sdreport is non-NULL and pdHess is TRUE on the reference fixture", {
   skip_on_cran()
-  skip_if_not_installed("INLA")
   mod <- .phase_b_model()
   expect_false(is.null(mod$sdr))
   expect_true(mod$sdr$pdHess)
@@ -61,7 +58,6 @@ test_that("sdreport is non-NULL and pdHess is TRUE on the reference fixture", {
 
 test_that("sdreport produces finite SEs for pop_hf and case_hf", {
   skip_on_cran()
-  skip_if_not_installed("INLA")
   mod <- .phase_b_model()
   sdr_rep <- summary(mod$sdr, "report")
 
@@ -84,7 +80,6 @@ test_that("sdreport produces finite SEs for pop_hf and case_hf", {
 
 test_that("check_convergence returns expected structure", {
   skip_on_cran()
-  skip_if_not_installed("INLA")
   mod <- .phase_b_model()
   cc <- capture.output(check_convergence(mod))   # prints to stdout; result is invisible
 
@@ -108,7 +103,6 @@ test_that("check_convergence errors on non-catchment_fit input", {
 
 test_that("catchment_model warns when nlminb convergence code is non-zero", {
   skip_on_cran()
-  skip_if_not_installed("INLA")
   mod <- .phase_b_model()
   # Simulate a non-converged fit by patching the convergence code
   mod_bad <- mod
@@ -123,7 +117,6 @@ test_that("catchment_model warns when nlminb convergence code is non-zero", {
 
 test_that("print.catchment_fit produces expected output", {
   skip_on_cran()
-  skip_if_not_installed("INLA")
   mod <- .phase_b_model()
   out <- capture.output(print(mod))
   expect_true(any(grepl("catchment_fit", out)))
@@ -136,7 +129,6 @@ test_that("print.catchment_fit produces expected output", {
 
 test_that("catchment_populations(uncertainty=FALSE) is unchanged vs golden master", {
   skip_on_cran()
-  skip_if_not_installed("INLA")
   mod <- .phase_b_model()
   golden <- readRDS(testthat::test_path("fixtures/golden-master.rds"))
   cpops <- catchment_populations(mod)
@@ -145,7 +137,6 @@ test_that("catchment_populations(uncertainty=FALSE) is unchanged vs golden maste
 
 test_that("catchment_populations(uncertainty=TRUE) returns data frame with valid CIs", {
   skip_on_cran()
-  skip_if_not_installed("INLA")
   mod <- .phase_b_model()
 
   udf <- catchment_populations(mod, uncertainty = TRUE)
@@ -178,7 +169,6 @@ test_that("catchment_populations errors when sdr is NULL", {
 
 test_that("get_prob_raster(uncertainty=TRUE) errors with informative message", {
   skip_on_cran()
-  skip_if_not_installed("INLA")
   mod <- .phase_b_model()
   expect_error(
     get_prob_raster(mod, id_label = mod$data$loc_labels[1], uncertainty = TRUE),

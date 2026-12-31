@@ -1,6 +1,5 @@
 test_that("model output matches golden master (regression guard)", {
   skip_on_cran()
-  skip_if_not_installed("INLA")
 
   snap_path <- testthat::test_path("fixtures/golden-master.rds")
   skip_if(!file.exists(snap_path), "Golden master fixture not found")

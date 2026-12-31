@@ -139,7 +139,7 @@ prepare_data <- function(
                                             sparse = FALSE)
     }
 
-  # Create INLA mesh
+  # Create the SPDE mesh
   mesh <- build_mesh(pixel_locs, mesh.args = mesh.args)
 
   # --- Pixel-level covariates -------------------------------------------------
@@ -345,7 +345,10 @@ summary.catchment_data <- function(object, ...) {
   return(facility_covariates)
 }
 
-#' Create INLA mesh
+#' Create the SPDE mesh
+#'
+#' Builds the triangulated mesh on which the Matern spatial field is defined,
+#' using \pkg{fmesher}.
 #'
 #' @param pixel_locs A two-column matrix containing pixel coordinates.
 #' @param mesh.args A list of arguments passed to [fmesher::fm_mesh_2d_inla()].
@@ -356,11 +359,6 @@ summary.catchment_data <- function(object, ...) {
 #' @export
 #'
 build_mesh <- function(pixel_locs, mesh.args = mesh.args, verbose = F, ...) {
-
-  if (!requireNamespace("fmesher", quietly = TRUE)) {
-    stop("Package 'fmesher' is required for build_mesh(). Install it from CRAN ",
-         "with install.packages(\"fmesher\").", call. = FALSE)
-  }
 
   if(!is.null(mesh.args)) stopifnot(inherits(mesh.args, 'list'))
 

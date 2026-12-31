@@ -24,7 +24,7 @@ priors the package uses and shows how sensitive the implied catchment allocation
 is to the two priors you are most likely to want to tune: the facility-mass
 prior and the distance-decay prior.
 
-None of the chunks below fit a model, so this vignette runs without INLA or TMB.
+None of the chunks below fit a model, so this vignette runs quickly.
 
 ## The facility-mass prior
 

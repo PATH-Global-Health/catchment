@@ -30,15 +30,20 @@ walkthroughs.
 
 ## Installation
 
-Fitting the catchment model requires the
-[R-INLA](https://www.r-inla.org/home) and [Template Model Builder
-(TMB)](https://github.com/kaskr/adcomp) packages. INLA is not on CRAN,
-and the installation process may depend on the type of computer you are
-using. I recommend following the [installation instructions for
-INLA](https://www.r-inla.org/download-install) first. Be sure to close
-out of any active R session before installation!
+The model describes spatial variation in demand with a Matérn field on a
+triangulated mesh, using the SPDE approach developed by the
+[R-INLA](https://www.r-inla.org/home) group ([Lindgren et al.
+2011](https://doi.org/10.1111/j.1467-9868.2011.00777.x)). The mesh and
+its matrices come from
+[fmesher](https://inlabru-org.github.io/fmesher/), and the model is
+fitted with [Template Model Builder
+(TMB)](https://github.com/kaskr/adcomp). Both are on CRAN and are
+installed automatically, so INLA itself is not needed. The package
+contains C++ code, so you will need a compiler
+([Rtools](https://cran.r-project.org/bin/windows/Rtools/) on Windows,
+Xcode Command Line Tools on macOS).
 
-The catchment package is also not on CRAN (yet!). You can install the
+The catchment package is not on CRAN (yet!). You can install the
 development version of catchment from [GitHub](https://github.com/)
 with:
 

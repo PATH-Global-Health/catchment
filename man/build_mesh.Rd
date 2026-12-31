@@ -2,7 +2,7 @@
 % Please edit documentation in R/prepare-data.R
 \name{build_mesh}
 \alias{build_mesh}
-\title{Create INLA mesh}
+\title{Create the SPDE mesh}
 \usage{
 build_mesh(pixel_locs, mesh.args = mesh.args, verbose = F, ...)
 }
@@ -19,5 +19,6 @@ build_mesh(pixel_locs, mesh.args = mesh.args, verbose = F, ...)
 An `fm_mesh_2d` object (also of class `inla.mesh`).
 }
 \description{
-Create INLA mesh
+Builds the triangulated mesh on which the Matern spatial field is defined,
+using \pkg{fmesher}.
 }

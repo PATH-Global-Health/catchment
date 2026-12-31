@@ -1,5 +1,4 @@
 test_that("prepare_data catches bad pop_raster type", {
-  skip_if_not_installed("fmesher")
   locs <- make_test_points()
   pmat <- matrix(runif(4 * 400), nrow = 400, ncol = 4)  # dense [n_pixel x n_hf]
   expect_error(
@@ -10,7 +9,6 @@ test_that("prepare_data catches bad pop_raster type", {
 })
 
 test_that("prepare_data catches non-data-frame location_data", {
-  skip_if_not_installed("fmesher")
   pop <- make_test_raster()
   pmat <- matrix(runif(4 * 400), nrow = 400, ncol = 4)
   expect_error(
@@ -21,7 +19,6 @@ test_that("prepare_data catches non-data-frame location_data", {
 })
 
 test_that("prepare_data catches missing column names", {
-  skip_if_not_installed("fmesher")
   pop <- make_test_raster()
   locs <- make_test_points()
   pmat <- matrix(runif(4 * 400), nrow = 400, ncol = 4)
@@ -33,7 +30,6 @@ test_that("prepare_data catches missing column names", {
 })
 
 test_that("prepare_data catches duplicate id labels", {
-  skip_if_not_installed("fmesher")
   pop <- make_test_raster()
   locs <- make_test_points(4)
   locs$label[2] <- locs$label[1]  # introduce duplicate
@@ -46,7 +42,6 @@ test_that("prepare_data catches duplicate id labels", {
 })
 
 test_that("prepare_data catches prob_mat_init dimension mismatch (sparse)", {
-  skip_if_not_installed("fmesher")
   pop <- make_test_raster()
   locs <- make_test_points(4)
   # sparse Matrix with wrong number of rows (should be n_hf=4)
@@ -59,7 +54,6 @@ test_that("prepare_data catches prob_mat_init dimension mismatch (sparse)", {
 })
 
 test_that("prepare_data catches prob_mat_init dimension mismatch (dense)", {
-  skip_if_not_installed("fmesher")
   pop <- make_test_raster()
   locs <- make_test_points(4)
   # dense matrix with wrong number of columns (should be n_hf=4)
@@ -78,8 +72,6 @@ test_that("catchment_model rejects non-catchment_data input", {
 
 test_that("print.catchment_data produces output without error", {
   skip_on_cran()
-  skip_if_not_installed("INLA")
-  skip_if_not_installed("fmesher")
 
   pop <- make_test_raster()
   locs <- make_test_points(4)

@@ -83,9 +83,9 @@ tmat <- travel_mat_from_folder(dir = fs::path(f, "tt"),
 
 ## Preparing the model data
 
-Before fitting the catchment model, we organize our data using the `prepare_data()` function. This function standardizes the input data and generates the INLA mesh.
+Before fitting the catchment model, we organize our data using the `prepare_data()` function. This function standardizes the input data and generates the mesh for the spatial field.
 
-> Note: fitting the model requires the [INLA](https://www.r-inla.org/download-install) and [TMB](https://github.com/kaskr/adcomp) packages. See the README for installation instructions.
+> Note: the model uses the SPDE approach from the INLA project, but it is fitted with [TMB](https://github.com/kaskr/adcomp), so the INLA package is not needed.
 
 There are two ways to supply the accessibility information, depending on whether you want the model to **learn** the distance-decay shape or use a **fixed** one.
 
@@ -120,10 +120,10 @@ catch_dat_fixed <- prepare_data(
   mesh.args = list(cutoff = 0.1, max.edge = c(0.1, 4)))
 ```
 
-Before fitting the model, we should first check the INLA mesh to make sure that it is not too dense or sparse. These parameters can be adjusted using the `mesh.args` argument.
+Before fitting the model, we should first check the mesh to make sure that it is not too dense or sparse. These parameters can be adjusted using the `mesh.args` argument.
 
 ```{r}
-## View INLA mesh
+## View the mesh
 plot(catch_dat$mesh)
 plot(sf::st_geometry(example_shp), add = TRUE, border = "red", lwd = 2)
 points(example_locs$x, example_locs$y)

@@ -19,7 +19,6 @@ test_that("prepare_data errors when the pixel count does not match pop_raster", 
 
 test_that("sparse and dense access surfaces give the same fit", {
   skip_on_cran()
-  skip_if_not_installed("INLA")
   p <- make_small_problem()
 
   fit <- function(sparse) {

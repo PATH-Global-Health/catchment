@@ -5,7 +5,6 @@
 
 test_that("hf_mass_sd widens the fitted mass range and shifts catchments", {
   skip_on_cran()
-  skip_if_not_installed("INLA")
 
   pop <- example_pop()
   data("example_locs", package = "catchment")
