@@ -26,7 +26,6 @@ test_that(".reconstruct_probs is finite for remote pixels and steep decay", {
 
 test_that("the C++ objective and gradient are finite for remote pixels", {
   skip_on_cran()
-  skip_if_not_installed("INLA")
   p   <- make_small_problem()
   dat <- .remote_travel(suppressMessages(prepare_data(p$tmat, p$pop, p$locs)))
 

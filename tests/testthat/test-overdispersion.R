@@ -1,6 +1,6 @@
 # The negative binomial is parameterised by its size phi: var = mu + mu^2 / phi.
 
-# Minimal stand-in for a fitted model, so these tests need neither INLA nor a fit.
+# Minimal stand-in for a fitted model, so these tests need no model fit.
 .fake_fit <- function(mu, observed, family = "poisson", phi = NULL) {
   structure(list(
     obj    = list(report = function(...) list(case_hf = mu)),
@@ -14,7 +14,6 @@
 
 test_that("the C++ negative-binomial likelihood matches dnbinom(size = phi)", {
   skip_on_cran()
-  skip_if_not_installed("INLA")
   p   <- make_small_problem()
   dat <- suppressMessages(prepare_data(p$tmat, p$pop, p$locs))
   utils::capture.output(obj <- make_model_object(dat, family = "nb"))
@@ -36,7 +35,6 @@ test_that("the C++ negative-binomial likelihood matches dnbinom(size = phi)", {
 
 test_that("the negative binomial approaches the Poisson as phi grows", {
   skip_on_cran()
-  skip_if_not_installed("INLA")
   p   <- make_small_problem()
   dat <- suppressMessages(prepare_data(p$tmat, p$pop, p$locs))
   nll <- function(family) {

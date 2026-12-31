@@ -8,7 +8,6 @@
   function() {
     if (!is.null(dat)) return(dat)
     skip_on_cran()
-    skip_if_not_installed("INLA")
 
     pop <- example_pop()
     data("example_locs", package = "catchment")
@@ -44,7 +43,7 @@
   mod <- NULL
   function() {
     if (!is.null(mod)) return(mod)
-    skip_on_cran(); skip_if_not_installed("INLA")
+    skip_on_cran()
     mod <<- suppressMessages(suppressWarnings(
       catchment_model(.c_dat(), family = "poisson", time = FALSE)
     ))
@@ -57,7 +56,7 @@
   mod <- NULL
   function() {
     if (!is.null(mod)) return(mod)
-    skip_on_cran(); skip_if_not_installed("INLA")
+    skip_on_cran()
     mod <<- suppressMessages(suppressWarnings(
       catchment_model(.c_dat(), family = "nb", time = FALSE)
     ))
@@ -68,7 +67,7 @@
 # ---- golden master: Poisson / no covariates unchanged -----------------------
 
 test_that("Poisson family with no covariates matches golden master", {
-  skip_on_cran(); skip_if_not_installed("INLA")
+  skip_on_cran()
   snap_path <- testthat::test_path("fixtures/golden-master.rds")
   skip_if(!file.exists(snap_path), "Golden master fixture not found")
   golden <- readRDS(snap_path)
@@ -87,7 +86,7 @@ test_that("Poisson family with no covariates matches golden master", {
 # ---- family argument ---------------------------------------------------------
 
 test_that("catchment_model family arg is stored in output", {
-  skip_on_cran(); skip_if_not_installed("INLA")
+  skip_on_cran()
   expect_equal(.c_mod_pois()$family, "poisson")
   expect_equal(.c_mod_nb()$family,   "nb")
 })
@@ -101,39 +100,39 @@ test_that("invalid family arg raises error", {
 # ---- NB model ----------------------------------------------------------------
 
 test_that("NB model is a valid catchment_fit", {
-  skip_on_cran(); skip_if_not_installed("INLA")
+  skip_on_cran()
   mod_nb <- .c_mod_nb()
   expect_s3_class(mod_nb, "catchment_fit")
   expect_equal(mod_nb$family, "nb")
 })
 
 test_that("NB model produces finite log_nb_phi estimate", {
-  skip_on_cran(); skip_if_not_installed("INLA")
+  skip_on_cran()
   par_names <- names(.c_mod_nb()$fit$par)
   expect_true("log_nb_phi" %in% par_names)
   expect_true(is.finite(.c_mod_nb()$fit$par["log_nb_phi"]))
 })
 
 test_that("Poisson model does NOT have log_nb_phi as a free parameter", {
-  skip_on_cran(); skip_if_not_installed("INLA")
+  skip_on_cran()
   expect_false("log_nb_phi" %in% names(.c_mod_pois()$fit$par))
 })
 
 test_that("NB catchment_populations partition the total population", {
-  skip_on_cran(); skip_if_not_installed("INLA")
+  skip_on_cran()
   expect_equal(sum(catchment_populations(.c_mod_nb())), sum(.c_dat()$pop_vec),
                tolerance = 1e-6)
 })
 
 test_that("NB sdreport produces finite SEs", {
-  skip_on_cran(); skip_if_not_installed("INLA")
+  skip_on_cran()
   sdr_rep   <- summary(.c_mod_nb()$sdr, "report")
   pop_rows  <- rownames(sdr_rep) == "pop_hf"
   expect_true(all(is.finite(sdr_rep[pop_rows, "Std. Error"])))
 })
 
 test_that("print.catchment_fit shows NB family", {
-  skip_on_cran(); skip_if_not_installed("INLA")
+  skip_on_cran()
   out <- capture.output(print(.c_mod_nb()))
   expect_true(any(grepl("nb", out)))
 })
@@ -141,7 +140,6 @@ test_that("print.catchment_fit shows NB family", {
 # ---- pixel covariates: prepare_data ------------------------------------------
 
 test_that("prepare_data with NULL pixel_covariates gives zero-column X_pixel", {
-  skip_if_not_installed("fmesher")
   pop  <- make_test_raster(); locs <- make_test_points(4)
   pmat <- matrix(runif(4 * 400), nrow = 400, ncol = 4,
                  dimnames = list(NULL, paste0("hf", 1:4)))
@@ -153,7 +151,6 @@ test_that("prepare_data with NULL pixel_covariates gives zero-column X_pixel", {
 })
 
 test_that("prepare_data extracts pixel covariates from a SpatRaster", {
-  skip_if_not_installed("fmesher")
   pop  <- make_test_raster(); locs <- make_test_points(4)
   pmat <- matrix(runif(4 * 400), nrow = 400, ncol = 4,
                  dimnames = list(NULL, paste0("hf", 1:4)))
@@ -167,7 +164,6 @@ test_that("prepare_data extracts pixel covariates from a SpatRaster", {
 })
 
 test_that("prepare_data accepts a pre-built pixel covariate matrix", {
-  skip_if_not_installed("fmesher")
   pop  <- make_test_raster(); locs <- make_test_points(4)
   pmat <- matrix(runif(4 * 400), nrow = 400, ncol = 4,
                  dimnames = list(NULL, paste0("hf", 1:4)))
@@ -184,7 +180,6 @@ test_that("prepare_data accepts a pre-built pixel covariate matrix", {
 })
 
 test_that("prepare_data errors on pixel covariate row mismatch", {
-  skip_if_not_installed("fmesher")
   pop  <- make_test_raster(); locs <- make_test_points(4)
   pmat <- matrix(runif(4 * 400), nrow = 400, ncol = 4,
                  dimnames = list(NULL, paste0("hf", 1:4)))
@@ -199,7 +194,6 @@ test_that("prepare_data errors on pixel covariate row mismatch", {
 # ---- facility covariates: prepare_data ---------------------------------------
 
 test_that("prepare_data with NULL facility_covariates gives zero-column Z_hf", {
-  skip_if_not_installed("fmesher")
   pop  <- make_test_raster(); locs <- make_test_points(4)
   pmat <- matrix(runif(4 * 400), nrow = 400, ncol = 4,
                  dimnames = list(NULL, paste0("hf", 1:4)))
@@ -210,7 +204,6 @@ test_that("prepare_data with NULL facility_covariates gives zero-column Z_hf", {
 })
 
 test_that("prepare_data stores facility covariates correctly", {
-  skip_if_not_installed("fmesher")
   pop  <- make_test_raster(); locs <- make_test_points(4)
   pmat <- matrix(runif(4 * 400), nrow = 400, ncol = 4,
                  dimnames = list(NULL, paste0("hf", 1:4)))
@@ -224,7 +217,6 @@ test_that("prepare_data stores facility covariates correctly", {
 })
 
 test_that("prepare_data errors on facility covariate row mismatch", {
-  skip_if_not_installed("fmesher")
   pop  <- make_test_raster(); locs <- make_test_points(4)
   pmat <- matrix(runif(4 * 400), nrow = 400, ncol = 4,
                  dimnames = list(NULL, paste0("hf", 1:4)))
@@ -239,7 +231,7 @@ test_that("prepare_data errors on facility covariate row mismatch", {
 # ---- model with pixel covariate: golden master invariance -------------------
 
 test_that("all-zero pixel covariate reproduces golden master", {
-  skip_on_cran(); skip_if_not_installed("INLA")
+  skip_on_cran()
   snap_path <- testthat::test_path("fixtures/golden-master.rds")
   skip_if(!file.exists(snap_path), "Golden master fixture not found")
   golden <- readRDS(snap_path)
@@ -266,7 +258,7 @@ test_that("all-zero pixel covariate reproduces golden master", {
 # ---- model with facility covariate -------------------------------------------
 
 test_that("model with facility covariate fits and gamma is estimated", {
-  skip_on_cran(); skip_if_not_installed("INLA")
+  skip_on_cran()
 
   # Attach a facility covariate to the cached dat (bypass prepare_data pipeline)
   base_dat <- .c_dat()
@@ -291,7 +283,7 @@ test_that("model with facility covariate fits and gamma is estimated", {
 # ---- make_model_object passes beta/gamma when present -----------------------
 
 test_that("make_model_object beta/gamma absent from par when no covariates", {
-  skip_on_cran(); skip_if_not_installed("INLA")
+  skip_on_cran()
   mod <- .c_mod_pois()
   # beta and gamma should NOT be in the outer optimisation par (length 0)
   expect_false("beta"  %in% names(mod$fit$par))

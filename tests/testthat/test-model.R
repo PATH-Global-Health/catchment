@@ -1,6 +1,5 @@
 test_that("the full model pipeline runs and conserves population", {
   skip_on_cran()
-  skip_if_not_installed("INLA")
 
   pop <- example_pop()
   data("example_locs", package = "catchment")

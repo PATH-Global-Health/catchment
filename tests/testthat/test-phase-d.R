@@ -7,7 +7,7 @@
   dat <- NULL
   function() {
     if (!is.null(dat)) return(dat)
-    skip_on_cran(); skip_if_not_installed("INLA")
+    skip_on_cran()
 
     pop <- example_pop()
     data("example_locs", package = "catchment")
@@ -39,7 +39,7 @@
 # ---- acceptance gate: power decay fixed at a = 2 reproduces golden master -----
 
 test_that("power decay fixed at a=2 reproduces the golden master", {
-  skip_on_cran(); skip_if_not_installed("INLA")
+  skip_on_cran()
   snap_path <- testthat::test_path("fixtures/golden-master.rds")
   skip_if(!file.exists(snap_path), "Golden master fixture not found")
   golden <- readRDS(snap_path)
@@ -62,7 +62,7 @@ test_that("power decay fixed at a=2 reproduces the golden master", {
 # ---- travel_sparse template is built and shaped correctly --------------------
 
 test_that("prepare_data builds a travel template matching the legacy mask", {
-  skip_on_cran(); skip_if_not_installed("INLA")
+  skip_on_cran()
   dat <- .d_dat()
   expect_false(is.null(dat$travel_sparse))
   # [n_hf x n_pixel]
@@ -79,7 +79,7 @@ test_that("prepare_data builds a travel template matching the legacy mask", {
 # ---- fallback when no travel template is present -----------------------------
 
 test_that("decay request without a travel template falls back to none", {
-  skip_on_cran(); skip_if_not_installed("INLA")
+  skip_on_cran()
   pop  <- make_test_raster(); locs <- make_test_points(4)
   # Pre-built probability matrix dimensioned to the raster's valid pixels.
   pv   <- terra::values(pop, mat = FALSE)
@@ -100,7 +100,7 @@ test_that("decay request without a travel template falls back to none", {
 # ---- decay argument is recorded ----------------------------------------------
 
 test_that("catchment_model records the resolved decay family", {
-  skip_on_cran(); skip_if_not_installed("INLA")
+  skip_on_cran()
   mod <- suppressMessages(suppressWarnings(
     catchment_model(.d_dat(), decay = "exponential", time = FALSE)
   ))
@@ -109,7 +109,7 @@ test_that("catchment_model records the resolved decay family", {
 })
 
 test_that("fixed decay leaves log_decay out of the optimisation par", {
-  skip_on_cran(); skip_if_not_installed("INLA")
+  skip_on_cran()
   mod <- suppressMessages(suppressWarnings(
     catchment_model(.d_dat(), decay = "power", estimate_decay = FALSE,
                     decay_init = 2, time = FALSE)
@@ -120,7 +120,7 @@ test_that("fixed decay leaves log_decay out of the optimisation par", {
 # ---- R reconstruction matches the C++ REPORT ---------------------------------
 
 test_that(".reconstruct_probs reproduces the C++ pop_hf (decay active)", {
-  skip_on_cran(); skip_if_not_installed("INLA")
+  skip_on_cran()
   mod <- suppressMessages(suppressWarnings(
     catchment_model(.d_dat(), decay = "exponential", time = FALSE)
   ))
@@ -152,7 +152,7 @@ test_that(".reconstruct_probs reproduces the C++ pop_hf (decay active)", {
 }
 
 test_that("power decay parameter is recovered on simulated data", {
-  skip_on_cran(); skip_if_not_installed("INLA")
+  skip_on_cran()
   dat <- .d_dat()
   true_a <- 2.5
   sim_dat <- dat
@@ -168,7 +168,7 @@ test_that("power decay parameter is recovered on simulated data", {
 })
 
 test_that("exponential decay parameter is recovered on simulated data", {
-  skip_on_cran(); skip_if_not_installed("INLA")
+  skip_on_cran()
   dat <- .d_dat()
   true_tau <- 45
   sim_dat <- dat

@@ -10,9 +10,11 @@ Encoding: UTF-8
 LazyData: true
 Imports:
     dplyr,
+    fmesher,
     fs,
     magrittr,
     Matrix,
+    methods,
     progress,
     Rcpp,
     terra,
@@ -26,16 +28,13 @@ BugReports: https://github.com/PATH-Global-Health/catchment/issues
 Depends:
     R (>= 4.1)
 Suggests:
-    fmesher,
     ggplot2,
-    INLA,
     knitr,
     rmarkdown,
     sf,
     testthat (>= 3.0.0),
     tidyterra,
     withr
-Additional_repositories: https://inla.r-inla-download.org/R/stable
 Config/testthat/edition: 3
 VignetteBuilder: knitr
 Config/roxygen2/version: 8.0.0

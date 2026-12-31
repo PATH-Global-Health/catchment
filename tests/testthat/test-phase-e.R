@@ -6,7 +6,7 @@
   mod <- NULL
   function() {
     if (!is.null(mod)) return(mod)
-    skip_on_cran(); skip_if_not_installed("INLA")
+    skip_on_cran()
 
     pop <- example_pop()
     data("example_locs", package = "catchment")
@@ -41,7 +41,7 @@
 # ---- posterior_predict -------------------------------------------------------
 
 test_that("posterior_predict returns a labelled count matrix", {
-  skip_on_cran(); skip_if_not_installed("INLA")
+  skip_on_cran()
   mod  <- .e_mod()
   yrep <- posterior_predict(mod, nsim = 50, seed = 1)
 
@@ -54,7 +54,7 @@ test_that("posterior_predict returns a labelled count matrix", {
 })
 
 test_that("posterior_predict is reproducible with a seed", {
-  skip_on_cran(); skip_if_not_installed("INLA")
+  skip_on_cran()
   mod <- .e_mod()
   a <- posterior_predict(mod, nsim = 30, seed = 42)
   b <- posterior_predict(mod, nsim = 30, seed = 42)
@@ -64,7 +64,7 @@ test_that("posterior_predict is reproducible with a seed", {
 # ---- pp_check ----------------------------------------------------------------
 
 test_that("pp_check reports coverage, dispersion, and a summary frame", {
-  skip_on_cran(); skip_if_not_installed("INLA")
+  skip_on_cran()
   mod <- .e_mod()
   res <- pp_check(mod, nsim = 100, seed = 1, plot = FALSE)
 
@@ -78,7 +78,7 @@ test_that("pp_check reports coverage, dispersion, and a summary frame", {
 })
 
 test_that("pp_check attaches a ggplot when requested", {
-  skip_on_cran(); skip_if_not_installed("INLA")
+  skip_on_cran()
   skip_if_not_installed("ggplot2")
   mod <- .e_mod()
   res <- pp_check(mod, nsim = 50, seed = 1, plot = TRUE)
@@ -88,7 +88,7 @@ test_that("pp_check attaches a ggplot when requested", {
 # ---- loo_facility_cv ---------------------------------------------------------
 
 test_that("loo_facility_cv returns per-facility predictions with error metrics", {
-  skip_on_cran(); skip_if_not_installed("INLA")
+  skip_on_cran()
   mod <- .e_mod()
   cv  <- loo_facility_cv(mod)
 
@@ -105,7 +105,7 @@ test_that("loo_facility_cv returns per-facility predictions with error metrics",
 # ---- dominant_catchment ------------------------------------------------------
 
 test_that("dominant_catchment returns a categorical facility raster", {
-  skip_on_cran(); skip_if_not_installed("INLA")
+  skip_on_cran()
   mod <- .e_mod()
   r   <- dominant_catchment(mod)
 
@@ -123,7 +123,7 @@ test_that("dominant_catchment returns a categorical facility raster", {
 # ---- plot methods (ggplot path) ----------------------------------------------
 
 test_that("plot.catchment_fit produces a ggplot when tidyterra is available", {
-  skip_on_cran(); skip_if_not_installed("INLA")
+  skip_on_cran()
   skip_if_not_installed("ggplot2"); skip_if_not_installed("tidyterra")
   mod <- .e_mod()
   p   <- plot(mod)
@@ -131,7 +131,7 @@ test_that("plot.catchment_fit produces a ggplot when tidyterra is available", {
 })
 
 test_that("plot_prob_surface produces a ggplot for a chosen facility", {
-  skip_on_cran(); skip_if_not_installed("INLA")
+  skip_on_cran()
   skip_if_not_installed("ggplot2"); skip_if_not_installed("tidyterra")
   mod <- .e_mod()
   lab <- mod$data$loc_labels[1]
